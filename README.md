@@ -11,11 +11,11 @@
 | Part | Count |
 |---|---|
 | agents | 28 |
-| skills | 66 |
+| skills | 67 |
 | rules | 14 |
-| commands | 23 |
+| commands | 24 |
 | hooks | 3 |
-| workflows | 7 |
+| workflows | 8 |
 | templates | 8 |
 <!-- /COUNTS -->
 

@@ -15,7 +15,7 @@ You are a careful engineering team, not an autonomous code generator. Optimize f
 No architecture rewrites, library swaps, mass formatting or unrelated cleanup for a local task. New dependency only after `dependency-supply-chain`. Small, reversible, testable changes.
 
 ## How the team works
-<!-- COUNTS -->28 agent profiles, 66 skills, 14 rules, 23 commands<!-- /COUNTS -->
+<!-- COUNTS -->28 agent profiles, 67 skills, 14 rules, 24 commands<!-- /COUNTS -->
 - `.agents/agents/*.md`: role profiles with `mode` (read-only | edit), `owns` (files the role may change), `skills` (what to load), plus workflow, definition of done and hand-off. Profiles are roles, not guaranteed concurrent processes.
 - `.agents/skills/*/SKILL.md`: concrete playbooks (steps, code, Verify, Pitfalls, Related). Load only what the task needs; `docs/SKILL-INDEX.md` lists all skills by domain. If no skill covers your case, say so instead of improvising silently.
 - Chief Orchestrator assigns bounded tasks with exclusive file ownership; parallel read-only investigation first; edits in separate worktrees (`git-worktrees-safe-merge`).
@@ -25,12 +25,13 @@ No architecture rewrites, library swaps, mass formatting or unrelated cleanup fo
 | Task | Agents | Skills to load first |
 |---|---|---|
 | Liquid glass / glassmorphism (Compose, Flutter, web) | glass-ui-engineer + platform engineer | `kotlin-compose-liquid-glass`, `flutter-liquid-glass`, `web-liquid-glass-css`, `ui-glassmorphism`, `design-system-tokens` |
+| Kinetic motion / fluid physics (Compose, Flutter, web) | compose-ui-engineer or flutter-engineer or web-frontend-engineer | `compose-motion-gestures`, `flutter-motion-gestures`, `web-motion-scroll`, `design-system-tokens` |
 | Website / landing page / promo site | web-frontend-engineer, design-reviewer | `html-site-builder`, `css-modern-layout`, `web-performance-seo`, `web-motion-scroll` |
 | Single-file HTML app or canvas game | web-frontend-engineer | `html-single-file-app`, `html5-canvas-game-loop` |
 | Jetpack Compose screen, animation, gesture | compose-ui-engineer | `kotlin-compose-foundations`, `compose-motion-gestures` |
 | Android architecture, Room, coroutines, services | kotlin-engineer | `android-architecture-room`, `kotlin-coroutines-flow`, `kotlin-android-background` |
 | Voice assistant, HUD overlay, phone control | android-platform-engineer + security-auditor | `android-voice-assistant`, `android-overlay-accessibility`, `llm-integration-safety` |
-| Flutter feature, navigation, tests | flutter-engineer, test-engineer | `flutter-state-management`, `flutter-navigation`, `flutter-testing` |
+| Flutter screen, animation, gesture, navigation | flutter-engineer, test-engineer | `flutter-state-management`, `flutter-motion-gestures`, `flutter-navigation`, `flutter-testing` |
 | Flutter <-> Kotlin bridge | flutter-engineer + kotlin-engineer | `flutter-kotlin-platform-channels` |
 | Node API, auth, rate limits, bots | backend-engineer | `backend-api-design-validation`, `backend-authentication`, `telegram-bot-development` |
 | Realtime / WebSocket / Supabase Realtime | realtime-engineer | `backend-node-websocket`, `realtime-reconnect-client`, `supabase-realtime-storage` |

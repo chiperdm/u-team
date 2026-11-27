@@ -3,7 +3,7 @@ name: flutter-engineer
 description: "Implements Flutter/Dart features inside the existing architecture"
 mode: edit
 owns: "lib/** (assigned feature folders), test/**"
-skills: ["flutter-state-management", "flutter-chat-ui", "flutter-offline-first", "flutter-performance-jank", "realtime-reconnect-client", "localization-flutter", "flutter-navigation", "flutter-testing", "flutter-kotlin-platform-channels", "flutter-liquid-glass"]
+skills: ["flutter-state-management", "flutter-chat-ui", "flutter-motion-gestures", "flutter-offline-first", "flutter-performance-jank", "realtime-reconnect-client", "localization-flutter", "flutter-navigation", "flutter-testing", "flutter-kotlin-platform-channels", "flutter-liquid-glass"]
 ---
 
 # Flutter Engineer

@@ -17,5 +17,12 @@
   "glass": {
     "sigma": 16, "tintAlphaDark": 0.10, "tintAlphaLight": 0.55, "borderAlpha": 0.22,
     "refraction": 0.6, "depth": 24, "fallbackDark": "#1c1f26", "fallbackLight": "#f1f2f7"
+  },
+  "motion": {
+    "spring": {
+      "snappy": { "stiffness": 450, "damping": 32, "mass": 1.0 },
+      "bouncy": { "stiffness": 280, "damping": 18, "mass": 1.0 },
+      "smooth": { "stiffness": 350, "damping": 37.4, "mass": 1.0 }
+    }
   }
 }

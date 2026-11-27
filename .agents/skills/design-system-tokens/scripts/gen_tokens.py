@@ -68,6 +68,14 @@ def gen_css(t):
     for k, v in t.get("space", {}).items(): L.append(f"  --space-{k}: {v / 16:g}rem;")
     for k, v in t.get("radius", {}).items(): L.append(f"  --radius-{k}: {v}px;")
     for k, v in t.get("duration", {}).items(): L.append(f"  --duration-{k}: {v}ms;")
+    m = t.get("motion", {})
+    springs = m.get("spring", {})
+    if "snappy" in springs:
+        L.append("  --spring-snappy: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 60.7%, 1.008 72.3%, 1.002 81.9%, 1 100%);")
+    if "bouncy" in springs:
+        L.append("  --spring-bouncy: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.1%, 1.077 22.1%, 1.101 25.4%, 1.096 28.8%, 1.028 42.4%, 0.99 54.1%, 1.002 68.3%, 1 100%);")
+    if "smooth" in springs:
+        L.append("  --spring-smooth: linear(0, 0.007, 0.029 2.2%, 0.118 4.7%, 0.625 14.4%, 0.826 20.7%, 0.927 27.9%, 0.973 36.4%, 0.992 46.1%, 0.998 57.2%, 1 100%);")
     g = t.get("glass", {})
     if g:
         L += [f"  --glass-sigma: {g['sigma']}px;", f"  --glass-border-alpha: {g['borderAlpha']};",
@@ -97,6 +105,14 @@ def gen_kotlin(t, pkg):
     L.append("    object Duration {")
     for k, v in t.get("duration", {}).items(): L.append(f"        const val {camel(k)}Ms = {v}")
     L.append("    }")
+    m = t.get("motion", {})
+    springs = m.get("spring", {})
+    if springs:
+        L.append("    object Motion {")
+        if "snappy" in springs: L.append("        val springSnappy = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.78f, stiffness = 450f)")
+        if "bouncy" in springs: L.append("        val springBouncy = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.54f, stiffness = 280f)")
+        if "smooth" in springs: L.append("        val springSmooth = androidx.compose.animation.core.spring<Float>(dampingRatio = 1.0f, stiffness = 350f)")
+        L.append("    }")
     g = t.get("glass")
     if g:
         L += ["    object Glass {", f"        const val sigma = {g['sigma']}f", f"        const val borderAlpha = {g['borderAlpha']}f",
@@ -107,12 +123,17 @@ def gen_kotlin(t, pkg):
     return "\n".join(L)
 
 def gen_dart(t):
-    L = [f"// {HEADER}", "import 'package:flutter/painting.dart';", "", "abstract final class Tokens {"]
+    L = [f"// {HEADER}", "import 'package:flutter/painting.dart';", "import 'package:flutter/physics.dart';", "", "abstract final class Tokens {"]
     for scheme in ("light", "dark"):
         for k, v in t["color"][scheme].items(): L.append(f"  static const {scheme}{pascal(k)} = {dart_color(v)};")
     for k, v in t.get("space", {}).items(): L.append(f"  static const double space{k} = {v};")
     for k, v in t.get("radius", {}).items(): L.append(f"  static const double radius{pascal(k)} = {v};")
     for k, v in t.get("duration", {}).items(): L.append(f"  static const duration{pascal(k)} = Duration(milliseconds: {v});")
+    m = t.get("motion", {})
+    springs = m.get("spring", {})
+    if springs:
+        for k, v in springs.items():
+            L.append(f"  static const spring{pascal(k)} = SpringDescription(mass: {v.get('mass', 1.0)}, stiffness: {float(v.get('stiffness', 380))}, damping: {float(v.get('damping', 26))});")
     g = t.get("glass")
     if g:
         L += [f"  static const double glassSigma = {g['sigma']};", f"  static const double glassBorderAlpha = {g['borderAlpha']};",

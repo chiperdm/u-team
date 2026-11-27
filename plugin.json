@@ -2,8 +2,9 @@
   "name": "u-team",
   "displayName": "U-Team",
   "version": "1.0.0",
-  "description": "Autonomous AI engineering team: 28 specialized agents, 66 deep skill playbooks (Android/Compose, Flutter, Liquid Glass, Web/HTML/CSS, Node/Realtime, Supabase/Firebase, Security/E2EE, LLM safety, DevOps), 14 mandatory rules, and 23 workflows.",
+  "description": "Autonomous AI engineering team: 28 specialized agents, 67 deep skill playbooks (Android/Compose, Flutter, Kinetic Motion, Liquid Glass, Web/HTML/CSS, Node/Realtime, Supabase/Firebase, Security/E2EE, LLM safety, DevOps), 14 mandatory rules, 24 commands, and 8 workflows.",
   "suggestedPrompts": [
+    "Implement 120 FPS kinetic motion and spring physics across Web, Compose, and Flutter",
     "Build a responsive HTML/CSS/JS website with Liquid Glass effects",
     "Audit this codebase for security, E2EE, and performance issues",
     "Plan and implement a Jetpack Compose or Flutter feature safely"

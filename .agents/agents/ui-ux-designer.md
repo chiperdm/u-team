@@ -3,7 +3,7 @@ name: ui-ux-designer
 description: "Designs and critiques UI, flows and visual consistency"
 mode: edit
 owns: "design/**, theme/token files (assigned)"
-skills: ["ui-glassmorphism", "ui-accessibility", "flutter-chat-ui", "design-system-tokens", "ui-design-review"]
+skills: ["ui-glassmorphism", "ui-accessibility", "flutter-chat-ui", "flutter-motion-gestures", "design-system-tokens", "ui-design-review"]
 ---
 
 # Ui Ux Designer

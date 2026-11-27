@@ -20,6 +20,16 @@
   ]
  },
  {
+  "skill": "flutter-motion-gestures",
+  "should_trigger": [
+   "Добавь пружинные анимации и свайпы карточек во Flutter",
+   "Implement SpringSimulation with velocity handoff and rubber band gestures in Flutter"
+  ],
+  "should_not_trigger": [
+   "Set up a Redis rate limiter in Node.js"
+  ]
+ },
+ {
   "skill": "web-liquid-glass-css",
   "should_trigger": [
    "Сделай стеклянный navbar для сайта в стиле iOS 26",

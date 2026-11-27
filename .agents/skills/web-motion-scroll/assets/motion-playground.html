@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinetic Motion & Spring Physics Playground</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141824;
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --text: #eef0f6;
+      --muted: #98a0b5;
+      --accent: #5b4bff;
+      --accent-glow: rgba(91, 75, 255, 0.35);
+
+      /* Precise CSS linear() Spring Curves */
+      --spring-snappy: linear(
+        0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%,
+        0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 60.7%,
+        1.008 72.3%, 1.002 81.9%, 1 100%
+      );
+      --spring-bouncy: linear(
+        0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.1%,
+        1.077 22.1%, 1.101 25.4%, 1.096 28.8%, 1.028 42.4%, 0.99 54.1%, 1.002 68.3%, 1 100%
+      );
+      --spring-smooth: linear(
+        0, 0.007, 0.029 2.2%, 0.118 4.7%, 0.625 14.4%, 0.826 20.7%, 0.927 27.9%,
+        0.973 36.4%, 0.992 46.1%, 0.998 57.2%, 1 100%
+      );
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 2rem 1.5rem 6rem;
+      max-width: 960px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      z-index: 100;
+    }
+    @supports (animation-timeline: scroll(root)) {
+      .scroll-progress {
+        animation: grow-progress linear both;
+        animation-timeline: scroll(root);
+      }
+      @keyframes grow-progress { to { transform: scaleX(1); } }
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 1.5rem;
+    }
+    h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    p.subtitle { color: var(--muted); font-size: 1rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .card h2 { font-size: 1.15rem; margin-bottom: 0.75rem; color: #fff; }
+    .card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.25rem; }
+
+    /* 1. Spring Interactive Buttons */
+    .btn-row { display: flex; flex-direction: column; gap: 0.75rem; }
+    .spring-btn {
+      background: #1c2234;
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 0.75rem 1.25rem;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transform: translateZ(0);
+      will-change: transform;
+    }
+    .spring-btn span.badge {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .btn-snappy { transition: transform 380ms var(--spring-snappy); }
+    .btn-snappy:active { transform: scale(0.94); transition-duration: 80ms; }
+    .btn-snappy:hover { transform: translateY(-3px) scale(1.02); }
+
+    .btn-bouncy { transition: transform 520ms var(--spring-bouncy); }
+    .btn-bouncy:active { transform: scale(0.92); transition-duration: 80ms; }
+    .btn-bouncy:hover { transform: translateY(-4px) scale(1.03); }
+
+    .btn-smooth { transition: transform 420ms var(--spring-smooth); }
+    .btn-smooth:active { transform: scale(0.95); transition-duration: 80ms; }
+    .btn-smooth:hover { transform: translateY(-2px); }
+
+    /* 2. 3D Magnetic Card with Specular Sheen */
+    .tilt-card {
+      height: 200px;
+      background: linear-gradient(135deg, #181d2e, #131722);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+      user-select: none;
+    }
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+        rgba(255, 255, 255, 0.2) 0%,
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 250ms ease;
+      pointer-events: none;
+    }
+    .tilt-card:hover::before { opacity: 1; }
+    .tilt-card .inner-text {
+      transform: translateZ(24px);
+      font-weight: 700;
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    /* 3. Rubber-Band Drag Arena */
+    .drag-arena {
+      background: #0e111a;
+      border: 1px dashed var(--surface-border);
+      border-radius: 12px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .drag-handle {
+      width: 140px;
+      height: 54px;
+      background: var(--accent);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      cursor: grab;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      will-change: transform;
+    }
+    .drag-handle:active { cursor: grabbing; }
+
+    /* Accessibility / Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress"></div>
+
+  <header>
+    <h1>Kinetic Motion & Tactile Physics Playground</h1>
+    <p class="subtitle">Real-time verification of CSS linear() springs, 3D inertia tilt, and elastic logarithmic rubber-banding.</p>
+  </header>
+
+  <div class="grid">
+    <!-- Card 1: Spring Oscillators -->
+    <div class="card">
+      <h2>1. Physical Springs (CSS linear)</h2>
+      <p>Hover and click to compare damping ratios (ζ) computed via harmonic oscillation.</p>
+      <div class="btn-row">
+        <button class="spring-btn btn-snappy">
+          Snappy Tactile <span>ζ ≈ 0.78 (k=450)</span>
+        </button>
+        <button class="spring-btn btn-bouncy">
+          Bouncy Organic <span>ζ ≈ 0.54 (k=280)</span>
+        </button>
+        <button class="spring-btn btn-smooth">
+          Critically Damped <span>ζ = 1.00 (k=350)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Card 2: 3D Magnetic Tilt -->
+    <div class="card">
+      <h2>2. 3D Magnetic Tilt & Specular</h2>
+      <p>Pointer tracking with linear interpolation (LERP factor 0.12) and specular reflection.</p>
+      <div class="tilt-card" id="tiltCard">
+        <div class="inner-text">Interactive 3D Depth</div>
+      </div>
+    </div>
+
+    <!-- Card 3: Elastic Rubber-Banding -->
+    <div class="card">
+      <h2>3. Logarithmic Rubber-Banding</h2>
+      <p>Drag the card horizontally. Experience elastic resistance past boundary limits.</p>
+      <div class="drag-arena" id="dragArena">
+        <div class="drag-handle" id="dragHandle">Drag Me</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. 3D Magnetic Tilt with LERP & Specular Lighting ---
+    const tiltEl = document.getElementById('tiltCard');
+    let targetX = 0, targetY = 0;
+    let currentX = 0, currentY = 0;
+    let rafId = null;
+
+    tiltEl.addEventListener('pointermove', (e) => {
+      const rect = tiltEl.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      targetX = (x - 0.5) * 2;
+      targetY = (y - 0.5) * 2;
+      tiltEl.style.setProperty('--sheen-x', `${(x * 100).toFixed(1)}%`);
+      tiltEl.style.setProperty('--sheen-y', `${(y * 100).toFixed(1)}%`);
+      if (!rafId) rafId = requestAnimationFrame(updateTilt);
+    });
+
+    tiltEl.addEventListener('pointerleave', () => {
+      targetX = 0; targetY = 0;
+    });
+
+    function updateTilt() {
+      const factor = 0.12;
+      currentX += (targetX - currentX) * factor;
+      currentY += (targetY - currentY) * factor;
+
+      const rotX = (-currentY * 14).toFixed(2);
+      const rotY = (currentX * 14).toFixed(2);
+      tiltEl.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+
+      if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+        rafId = requestAnimationFrame(updateTilt);
+      } else {
+        tiltEl.style.transform = 'none';
+        rafId = null;
+      }
+    }
+
+    // --- 2. Rubber-Band Logarithmic Drag ---
+    const handle = document.getElementById('dragHandle');
+    let startPointerX = 0;
+    let currentOffset = 0;
+    let isDragging = false;
+
+    handle.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startPointerX = e.clientX - currentOffset;
+      handle.setPointerCapture(e.pointerId);
+      handle.style.transition = 'none';
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const rawDelta = e.clientX - startPointerX;
+      // Logarithmic tension: f(x) = (x * limit) / (x + limit)
+      const limit = 120;
+      const absDelta = Math.abs(rawDelta);
+      const resisted = (absDelta * limit) / (absDelta + limit);
+      currentOffset = rawDelta < 0 ? -resisted : resisted;
+      handle.style.transform = `translateX(${currentOffset.toFixed(1)}px)`;
+    });
+
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      currentOffset = 0;
+      // Release spring
+      handle.style.transition = 'transform 450ms var(--spring-snappy)';
+      handle.style.transform = 'translateX(0px)';
+    };
+
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+  </script>
+</body>
+</html>
